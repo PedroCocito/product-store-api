@@ -22,6 +22,7 @@ const router = Router();
  *         schema:
  *           type: integer
  *           default: 10
+ *           maximum: 100
  *       - in: query
  *         name: search
  *         schema:
@@ -32,6 +33,10 @@ const router = Router();
  *           type: string
  *       - in: query
  *         name: destaque
+ *         schema:
+ *           type: boolean
+ *       - in: query
+ *         name: ativo
  *         schema:
  *           type: boolean
  *     responses:
@@ -58,6 +63,8 @@ router.get('/', ProdutoController.listar);
  *     responses:
  *       200:
  *         description: Produto encontrado.
+ *       400:
+ *         description: ID de produto inválido.
  *       404:
  *         description: Produto não encontrado.
  */
@@ -72,9 +79,53 @@ router.get('/:id', ProdutoController.buscar);
  *       - Produtos
  *     security:
  *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - nome
+ *               - preco
+ *               - categoria
+ *             properties:
+ *               nome:
+ *                 type: string
+ *                 example: Tênis Running Pro
+ *               descricao:
+ *                 type: string
+ *                 example: Tênis leve para corridas de média e longa distância.
+ *               preco:
+ *                 type: number
+ *                 example: 399.9
+ *               categoria:
+ *                 type: string
+ *                 example: Calçados
+ *               media:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     tipo:
+ *                       type: string
+ *                       enum: [imagem, video]
+ *                     link:
+ *                       type: string
+ *               estoque:
+ *                 type: integer
+ *                 example: 25
+ *               destaque:
+ *                 type: boolean
+ *                 example: true
+ *               ativo:
+ *                 type: boolean
+ *                 example: true
  *     responses:
  *       201:
  *         description: Produto criado com sucesso.
+ *       400:
+ *         description: Dados inválidos.
  *       401:
  *         description: Não autenticado.
  */
@@ -95,9 +146,32 @@ router.post('/', authMiddleware, ProdutoController.criar);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nome:
+ *                 type: string
+ *               descricao:
+ *                 type: string
+ *               preco:
+ *                 type: number
+ *               categoria:
+ *                 type: string
+ *               estoque:
+ *                 type: integer
+ *               destaque:
+ *                 type: boolean
+ *               ativo:
+ *                 type: boolean
  *     responses:
  *       200:
  *         description: Produto atualizado com sucesso.
+ *       400:
+ *         description: ID ou dados inválidos.
  *       401:
  *         description: Não autenticado.
  *       404:
@@ -123,6 +197,8 @@ router.put('/:id', authMiddleware, ProdutoController.atualizar);
  *     responses:
  *       200:
  *         description: Produto removido com sucesso.
+ *       400:
+ *         description: ID de produto inválido.
  *       401:
  *         description: Não autenticado.
  *       404:

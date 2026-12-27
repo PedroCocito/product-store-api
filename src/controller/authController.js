@@ -6,6 +6,10 @@ export const login = async (req, res) => {
     try {
         const { email, senha } = req.body;
 
+        if (!email || !senha) {
+            return res.status(400).json({ mensagem: 'Email e senha são obrigatórios' });
+        }
+
         const usuario = await Usuario.findOne({ email });
         if (!usuario) {
             return res.status(401).json({ mensagem: 'Email ou senha inválidos' });

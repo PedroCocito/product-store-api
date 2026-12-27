@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Produto from '../model/Produto.js';
 
 class ProdutoController {
@@ -23,7 +24,7 @@ class ProdutoController {
     async listar(req, res) {
         try {
             const page = Math.max(parseInt(req.query.page) || 1, 1);
-            const limit = Math.max(parseInt(req.query.limit) || 10, 1);
+            const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 100);
             const skip = (page - 1) * limit;
 
             const filtro = {};
@@ -61,6 +62,13 @@ class ProdutoController {
     // GET /products/:id
     async buscar(req, res) {
         try {
+            if (!mongoose.isValidObjectId(req.params.id)) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'ID de produto inválido.'
+                });
+            }
+
             const produto = await Produto.findById(req.params.id);
 
             if (!produto) {
@@ -85,6 +93,13 @@ class ProdutoController {
     // PUT /products/:id
     async atualizar(req, res) {
         try {
+            if (!mongoose.isValidObjectId(req.params.id)) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'ID de produto inválido.'
+                });
+            }
+
             const produto = await Produto.findByIdAndUpdate(
                 req.params.id,
                 req.body,
@@ -116,6 +131,13 @@ class ProdutoController {
     // DELETE /products/:id
     async excluir(req, res) {
         try {
+            if (!mongoose.isValidObjectId(req.params.id)) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: 'ID de produto inválido.'
+                });
+            }
+
             const produto = await Produto.findByIdAndDelete(req.params.id);
 
             if (!produto) {
